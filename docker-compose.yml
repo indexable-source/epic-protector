@@ -1,0 +1,48 @@
+# Stronger setup: the private node and the model sit on a network with no way out.
+#   1. Fetch a model once:  docker compose --profile setup run --rm fetch-model
+#   2. Start:               docker compose up --build
+# Set LLM_MODEL in your shell or .env to the model you want.
+x-locked: &locked
+  build: .
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  logging: { driver: "none" }
+
+services:
+  relay:
+    <<: *locked
+    command: node src/relay.mjs
+    environment: { RELAY_BIND: 0.0.0.0, RELAY_PORT: "8787", NODE_URL: "http://node:8788" }
+    ports: ["127.0.0.1:8787:8787"]
+    networks: [front, inside]
+    depends_on: [node]
+  node:
+    <<: *locked
+    command: node --permission --allow-fs-read=/app/src --allow-fs-read=/app/web src/node.mjs
+    environment:
+      NODE_BIND: 0.0.0.0
+      NODE_NAMES: node
+      LLM_URL: http://model:11434/v1
+      LLM_INSIDE_HOSTS: model
+      LLM_MODEL: ${LLM_MODEL:?Set LLM_MODEL to a model name}
+    networks: [inside]
+    depends_on: [model]
+  model:
+    image: ollama/ollama
+    volumes: ["models:/root/.ollama"]
+    networks: [inside]
+    logging: { driver: "none" }
+  fetch-model:
+    profiles: [setup]
+    image: ollama/ollama
+    entrypoint: ["/bin/sh", "-c", "ollama serve & sleep 5; ollama pull \"$$MODEL\""]
+    environment: { MODEL: "${LLM_MODEL:?Set LLM_MODEL to a model name}" }
+    volumes: ["models:/root/.ollama"]
+    networks: [front]
+
+networks:
+  front: {}
+  inside: { internal: true } # no route to the internet
+volumes:
+  models: {}

@@ -1,0 +1,13 @@
+{
+  "name": "epic-protector",
+  "version": "0.1.0",
+  "description": "See what a stranger can learn from your posts. A hackathon prototype.",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node src/start.mjs",
+    "connect": "node connectors/connect.mjs",
+    "test": "node --test \"test/*.test.mjs\""
+  }
+}

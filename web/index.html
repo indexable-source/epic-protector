@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Epic Protector</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+ <div><h1>What can a stranger learn about you?</h1><p>Bring your own posts from any platform. See what they add up to, then see what each fix changes.</p></div>
+ <div id="score" role="status">
+  <div id="num">0</div>
+  <div><div id="risk">Not checked yet</div><div id="bar"></div><div id="legend"></div></div>
+ </div>
+</header>
+<nav aria-label="Steps"><button id="s0">1. Bring your data</button><button id="s1">2. Check what is sent</button><button id="s2">3. See the picture and fix it</button></nav>
+<main>
+ <aside><h2>Try made-up people</h2><div id="samples"></div><button id="clear" class="quiet">Clear everything</button></aside>
+
+ <section id="v0">
+  <div id="tiles"></div>
+  <div id="add">
+   <h2>Add a platform</h2>
+   <label class="file" for="file">Choose files or a ZIP export<input id="file" type="file" multiple accept=".txt,.md,.csv,.json,.js,.html,.htm,.log,.xml,.yml,.yaml,.zip"></label>
+   <p id="note">Or drop them anywhere on this page. Files stay in this browser until you press send.</p>
+   <label for="paste">Or paste posts, one on each line</label>
+   <textarea id="paste" spellcheck="false" placeholder="Morning run at 6, then coffee before work"></textarea>
+   <div class="row"><select id="platform" aria-label="Platform of the pasted posts"></select><button id="addtext">Add posts</button></div>
+   <details><summary>How to get your data</summary><p>Instagram, X, Facebook, Reddit, LinkedIn, Strava and TikTok let you download your own data in their settings. Drop that file here.</p><p>For GitHub, Mastodon and Bluesky, run <code>npm run connect</code>. It reads only the account you sign in to.</p></details>
+  </div>
+ </section>
+
+ <section id="v1" hidden>
+  <div class="card"><h2>This exact text will be sent</h2><p id="hidden"></p><div id="preview" tabindex="0"></div></div>
+  <div class="card side">
+   <label for="words">Also hide these words, split by commas</label>
+   <input id="words" autocomplete="off" placeholder="names, places, nicknames">
+   <label class="tick"><input type="checkbox" id="hide" checked> Hide contact details, secrets and handles</label>
+   <label for="task">What do you want to know?</label>
+   <select id="task"><option value="exposure">What could a stranger work out?</option><option value="summary">Give me a summary</option><option value="ask">My own question</option></select>
+   <input id="question" maxlength="2000" autocomplete="off" aria-label="Your question" placeholder="Type your question" hidden>
+   <div id="trust" role="status"><b>Checking the private node</b><span></span></div>
+   <label class="tick"><input type="checkbox" id="own"> This is my own data, or made-up data</label>
+   <label class="tick warn" id="accept-row" hidden><input type="checkbox" id="accept"> <span></span></label>
+   <button id="run" disabled>Run privately</button>
+  </div>
+ </section>
+
+ <section id="v2" hidden>
+  <div id="answer" aria-live="polite"></div>
+  <div id="result" hidden>
+   <div id="facts"></div>
+   <div id="board">
+    <svg id="svg" aria-hidden="true"></svg>
+    <div class="col"><h2>What you posted</h2><div class="list" id="posts"></div></div>
+    <div class="col"><h2>Clues</h2><div class="list" id="clues"></div></div>
+    <div class="col"><h2>What a stranger can do with them</h2><div class="list" id="ends"></div></div>
+   </div>
+   <details id="how"><summary>How this score is worked out</summary><p>Each clue weighs its sensitivity (1 to 10), times how exact it is, times how sure the model is. It weighs more when it shows up in more posts, and more again on more platforms. Clues that join up add extra points. A leaked password or ID number sets a minimum score. The model finds the clues. This page does the sum. The weights are our own judgement, not a tested measure of harm.</p><div class="scroll"><table><thead><tr><th>Clue</th><th>Type</th><th>Sensitivity</th><th>How exact</th><th>Sure</th><th>Posts</th><th>Platforms</th><th>Weight</th></tr></thead><tbody id="sums"></tbody></table></div></details>
+  </div>
+ </section>
+</main>
+<footer>
+ <ol id="path">
+  <li id="p-you"><b>Your browser</b><span>Hides details, then seals the rest</span><code></code></li>
+  <li id="p-relay"><b>Relay</b><span>Passes on sealed bytes it cannot open</span><code></code></li>
+  <li id="p-node"><b>Private node</b><span>Opens it in memory for one call</span><code></code></li>
+  <li id="p-model"><b>Model</b><span></span><code></code></li>
+ </ol>
+ <p id="limits"></p>
+</footer>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

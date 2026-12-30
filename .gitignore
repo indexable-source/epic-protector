@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+node_modules/
+imports/
+*.log
+~$*
+
+# Local agent instructions
+AGENTS.md

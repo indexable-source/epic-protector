@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stranger's view demo</title>
+<meta name="description" content="Interactive privacy awareness demo with simulated data. Pick one of seven made-up people: everyday posts, photos, running routes, travel, CV and code, a hidden account, or someone already careful. Coral threads link clues to what a stranger could work out, and each fix lowers an exposure score. Deep green full-width board with white cards. Also known as a digital footprint checker or oversharing demo.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&display=swap" media="print" onload="this.media='all'">
+<style>
+:root{--y:#003d35;--ink:#0f1f1b;--mut:#4c5f59;--red:#ff6f59;--redt:#c8321c;--tint:#e6f5c8;--off:#7fa197;--card:#fff;--shut:#14554b}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--y);color:#fff;color-scheme:dark;font:16px/1.4 Archivo,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+header,main,footer{width:100%;padding-inline:max(16px,1.6vw)}
+header{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,520px);gap:12px 40px;align-items:end;padding-top:20px}
+h1{margin:0;font-size:clamp(30px,3.1vw,46px);line-height:1.05;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+header p{margin:6px 0 0;font-size:15px}
+h2{margin:0 0 8px;font-size:18px;line-height:1.2;font-weight:700}
+button{font:inherit;font-weight:700;color:inherit;cursor:pointer;min-height:44px;padding:0 18px;border:2px solid var(--card);border-radius:8px;background:var(--card);color:var(--ink)}
+button:hover{background:var(--tint)}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.go{background:var(--red);border-color:var(--red)}.go:hover{background:#ff8a77}
+
+#score{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 16px;align-items:center}
+#num{font-size:66px;line-height:.95;font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums;min-width:1.25em;text-align:right}
+#risk{font-weight:700;font-size:17px}
+#bar{position:relative;height:14px;margin:5px 0 3px;background:var(--card);border-radius:7px;overflow:hidden}
+#fill{height:100%;width:0;background:var(--red);border-radius:7px;transition:width .5s}
+#bar i{position:absolute;top:0;bottom:0;width:2px;background:var(--y)}
+#score small{font-size:13px}
+
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 14px}
+nav button{text-align:left;padding:6px 14px;line-height:1.2;background:transparent;color:#fff;border-color:#5c8a80}nav button:hover{background:var(--shut)}
+nav button[aria-current]{background:var(--tint);border-color:var(--tint);color:var(--ink)}
+
+main{flex:1;display:grid;grid-template-columns:196px minmax(0,1fr);gap:0 24px;padding-top:16px}
+#stage{display:flex;flex-direction:column}
+#cases{display:flex;flex-direction:column;gap:6px}#cases button{flex:1;max-height:96px;text-align:left;padding:6px 14px;line-height:1.2;background:var(--shut);border-color:var(--shut);color:#fff}#cases button:hover{border-color:var(--tint)}#cases span{display:block;font-size:14px;font-weight:400;color:#c3d6d0}#cases [aria-current]{background:#fff;border-color:#fff;color:var(--ink)}#cases [aria-current] span{color:var(--mut)}
+#own{flex:1;max-height:600px}#accts{height:100%;display:flex;flex-direction:column;gap:10px}#rules{height:100%;display:flex;flex-direction:column;justify-content:space-between}
+#own{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;align-items:stretch}
+.acct{flex:1;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 16px;background:var(--card);border-radius:10px;color:var(--ink)}
+.acct svg{width:44px;height:44px}
+.acct b{display:block;font-size:18px}.acct span{color:var(--mut);font-size:15px}
+.acct em{font-style:normal;font-weight:700}
+.acct.no{background:var(--shut);color:#fff}.acct.no span{color:#c3d6d0}.acct.no em{color:#ff9c8b}
+#rules{background:#00291f;color:#fff;border-radius:10px;padding:24px 26px}
+#rules h2{font-size:24px;margin-bottom:14px}
+#rules p{margin:0 0 14px;font-size:17px}#rules p:last-child{margin:0}
+#rules b{display:block;color:var(--tint)}
+
+#board{position:relative;display:grid;flex:1;max-height:760px;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1.1fr);gap:0 clamp(44px,5vw,130px)}
+#svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.col{display:flex;flex-direction:column;position:relative}
+.list{flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+.post,.clue,.end{background:var(--card);color:var(--ink);border-radius:8px;opacity:0;transform:translateY(8px);transition:opacity .35s,transform .35s,background .3s}
+.on{opacity:1;transform:none}
+.post{padding:9px 14px 10px}
+.post small{display:flex;justify-content:space-between;color:var(--mut);font-size:13px}
+.post q{quotes:none;font-size:17px;line-height:1.32}
+mark{background:none;color:inherit;border-radius:3px;transition:background .3s,color .3s}
+.post.pic{display:grid;grid-template-columns:132px minmax(0,1fr);gap:0 14px;align-items:center;padding:8px 14px 8px 8px}.post .art{display:block;width:132px;height:74px;border-radius:5px}
+code{font:600 14px/1.35 Consolas,monospace;overflow-wrap:anywhere}
+#board .art{position:static;pointer-events:auto}
+.hot{fill:none;stroke:none}.lit .hot{stroke:var(--red);stroke-width:3}.lit .hot.cut{fill:var(--ink);stroke:var(--ink)}
+.lit mark{background:#ffe0da;box-shadow:0 2px 0 var(--red)}
+.lit mark.cut{background:var(--ink);color:var(--ink);box-shadow:none;user-select:none}
+.clue{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 10px;padding:5px 6px 5px 14px;min-height:54px}
+.clue b{font-size:16px;line-height:1.2;display:block}
+.clue span{font-size:14px;line-height:1.25;color:var(--mut);display:block}
+.clue i{font-style:normal;font-weight:800;color:var(--redt);font-size:18px;padding-right:8px;font-variant-numeric:tabular-nums}
+.clue button{padding:0 12px;min-width:68px;background:var(--tint);border-color:var(--tint)}.clue button:hover{background:#cfe79f}
+.clue.cut{background:var(--shut);color:#fff}.clue.cut span{color:#c3d6d0}.clue.cut b{text-decoration:line-through}
+.src{display:none!important}
+.end{padding:13px 16px;border:2px solid var(--red)}
+.end h3{margin:0 0 4px;font-size:19px;line-height:1.2}
+.end p{margin:0;font-size:15.5px}
+.end s{color:#a9c4bb;text-decoration-thickness:2px}
+.end strong{color:var(--redt)}
+.end.shut{background:var(--shut);color:#fff;border-color:var(--shut)}.end.shut strong{color:var(--tint)}
+#board.few .list{justify-content:flex-start;gap:22px}#board.few #none{margin:0;font-size:26px;line-height:1.3}
+#none{margin:auto 0;font-size:20px;color:var(--tint)}
+.th{fill:none;stroke:var(--red);stroke-width:2.5;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .6s}
+.th.on{opacity:1;transform:none;stroke-dashoffset:0}
+.th.cut{stroke:var(--off);stroke-width:1.5;stroke-dasharray:.02 .02}
+.dim .th:not(.hot){opacity:.13}
+.dim .th.hot{stroke-width:4}
+.pin{fill:var(--red);opacity:0}.pin.on{opacity:1}.pin.cut{fill:var(--off)}
+
+footer{position:sticky;bottom:0;z-index:2;background:var(--y);display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-block:14px 16px}
+#say{flex:1 1 320px;margin:0;font-size:18px;font-weight:500}
+@media(min-width:1200px) and (min-height:801px){.acct{padding-inline:24px;gap:20px;grid-template-columns:60px minmax(0,1fr) auto}.acct svg{width:60px;height:60px}.acct b{font-size:23px}.acct span{font-size:17px}.acct em{font-size:19px}#rules{padding:30px 34px}#rules h2{font-size:32px}#rules p{font-size:21px}}
+@media(max-width:960px){
+ main{grid-template-columns:minmax(0,1fr);gap:12px}#cases{flex-direction:row;overflow-x:auto;scrollbar-width:thin}#cases button{flex:none}
+ #board{max-height:none}
+ header{grid-template-columns:minmax(0,1fr)}
+ #own,#board{grid-template-columns:minmax(0,1fr);gap:24px}
+ #own{flex:none;max-height:none}#accts,#rules{height:auto}
+ #svg{display:none}
+ .src{display:block!important}
+}
+@media(max-width:560px){
+ nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #say{flex-basis:100%;font-size:16px}footer{padding-block:8px}footer button{flex:1 1 auto;padding:0 10px}
+ .acct{grid-template-columns:44px minmax(0,1fr)}.acct>:last-child{grid-column:2;justify-self:start}
+}
+@media(max-height:800px) and (min-width:961px){
+ header{padding-top:10px}main{padding-top:10px}nav{margin:0 0 8px}.post .art{height:62px;width:110px}.post.pic{grid-template-columns:110px minmax(0,1fr);padding-block:5px}#num{font-size:52px}
+ .post{padding:5px 12px 6px}.post q{font-size:15.5px}.clue{min-height:46px;padding-block:2px}.clue button{min-height:38px}.end{padding:9px 14px}.list{gap:6px}
+ footer{padding-block:8px}#say{font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+ <div>
+  <h1>What a stranger can learn about you</h1>
+  <p>Simulated demo. All seven people and their posts are made up. No real site is contacted.</p>
+ </div>
+ <div id="score" role="status">
+  <div id="num">0</div>
+  <div><div id="risk">Not checked yet</div><div id="bar"><div id="fill"></div><i style="left:30%"></i><i style="left:65%"></i></div><small>Exposure out of 100. Lines mark 30 and 65.</small></div>
+ </div>
+</header>
+<main>
+ <div id="cases" role="group" aria-label="Examples"></div>
+ <div id="stage">
+ <nav id="nav" aria-label="Steps"></nav>
+ <section id="own">
+  <div id="accts"></div>
+  <div id="rules">
+   <h2>Only your own accounts</h2>
+   <p><b>You sign in to each one</b>No sign-in, no check.</p>
+   <p><b>There is no search box for names</b>You cannot look up anyone else.</p>
+   <p><b>Public items only</b>Private messages are never read.</p>
+   <p><b>Deleted when you leave</b>Results last for this session.</p>
+  </div>
+ </section>
+ <section id="board" hidden>
+  <svg id="svg" aria-hidden="true"></svg>
+  <div class="col"><h2>What you posted</h2><div class="list" id="posts"></div></div>
+  <div class="col"><h2 id="h-clue">Clues inside</h2><div class="list" id="clues"></div></div>
+  <div class="col"><h2 id="h-end">What a stranger can work out</h2><div class="list" id="ends"></div></div>
+ </section>
+ </div>
+</main>
+<footer>
+ <p id="say" aria-live="polite"></p>
+ <button id="reset">Start again</button>
+ <button id="back">Back</button>
+ <button id="next" class="go">Next</button>
+</footer>
+<script>
+{
+const $=i=>document.getElementById(i);
+const NAMES=['Prove it is you','Gather','Connect the dots','Fix it'],HASH=['verify','gather','connect','fix'];
+// Pictures are simple drawings. hot(id,x,y,w,h) marks the part that gives a clue away.
+const hot=(id,x,y,w,h)=>`<rect class="hot" data-c="${id}" x="${x}" y="${y}" width="${w}" height="${h}" rx="4"/>`;
+const pic=(bg,body)=>`<svg class="art" viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="160" height="90" fill="${bg}"/>${body}</svg>`;
+const txt=(x,y,t,size=11,fill='#0f1f1b')=>`<text x="${x}" y="${y}" font-size="${size}" font-weight="700" fill="${fill}" font-family="Arial">${t}</text>`;
+const run=(d,extra='')=>pic('#dcebe4',`<path d="M0 26H160M0 62H160M38 0V90M92 0V90M132 0V90" stroke="#fff" stroke-width="5"/><path d="M0 78Q60 66 160 82V90H0z" fill="#9ccbe0"/><path d="${d}" fill="none" stroke="#0b6b5c" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="38" cy="62" r="5" fill="#0f1f1b"/>${hot('start',27,51,22,22)}${extra}`);
+const face=x=>`<circle cx="${x}" cy="45" r="27" fill="#f3b64c"/><path d="M${x-22} 60Q${x} 18 ${x+20} 58z" fill="#1f7a5c"/><circle cx="${x+9}" cy="33" r="6" fill="#fff"/>`;
+const ART={
+ door:pic('#c9d8df',`<rect x="22" width="116" height="90" fill="#b4674a"/><rect x="54" y="10" width="46" height="80" fill="#1d5f8a"/><rect x="62" y="18" width="30" height="22" rx="2" fill="#bfe0ee"/><circle cx="93" cy="55" r="3" fill="#ffd36b"/><rect x="108" y="26" width="22" height="16" rx="2" fill="#fff"/>${txt(112,38,'14',12)}${hot('num',105,23,28,22)}`),
+ parcel:pic('#8a6a4a',`<path d="M14 24L80 8l66 16v58H14z" fill="#d9a86c"/><path d="M72 10h16v72H72z" fill="#c08c4e"/><rect x="24" y="36" width="66" height="34" fill="#fff"/>${txt(28,49,'Kit Sample',9)}${txt(28,62,'Harbour Row',9)}${hot('street',24,51,66,17)}`),
+ key:pic('#e8c7b0',`<path d="M0 90Q50 40 160 60V90z" fill="#d6a184"/><circle cx="50" cy="40" r="17" fill="none" stroke="#6f7d85" stroke-width="9"/><path d="M66 40h66v8h-7v8h-9v-8h-8v11h-9V48H66z" fill="#6f7d85"/>${hot('key',90,33,48,30)}`),
+ desk:pic('#f0e6d6',`<rect y="68" width="160" height="22" fill="#a9754b"/><rect x="36" y="14" width="70" height="44" rx="3" fill="#22333b"/><rect x="41" y="19" width="60" height="34" fill="#7fc1d8"/><path d="M66 58h10v10H66z" fill="#22333b"/><rect x="116" y="18" width="34" height="30" fill="#ffe46b" transform="rotate(4 133 33)"/>${txt(121,32,'wifi:',9)}${txt(121,43,'****',11)}${hot('wifi',113,15,40,36)}`),
+ badge:pic('#bcd3cb',`<path d="M62 0L80 26 98 0" fill="none" stroke="#c8321c" stroke-width="5"/><rect x="48" y="22" width="64" height="62" rx="5" fill="#fff"/><rect x="48" y="22" width="64" height="15" rx="5" fill="#1d5f8a"/>${txt(57,33,'BLUEFIN',9,'#fff')}<circle cx="80" cy="53" r="10" fill="#d6a184"/><path d="M60 78h40" stroke="#0f1f1b" stroke-width="5" stroke-dasharray="3 2"/>${hot('badge',45,19,70,67)}`),
+ run1:run('M38 62V26H92V62H132V74L60 70L38 62',hot('path',86,20,52,58)),
+ run2:run('M38 62H92V26H132V74L64 71L38 62'),
+ pass:pic('#6aa6c4',`<rect x="10" y="14" width="140" height="62" rx="6" fill="#fff"/><rect x="10" y="14" width="140" height="15" rx="6" fill="#c8321c"/>${txt(18,25,'BOARDING PASS',9,'#fff')}${txt(18,44,'SAMPLE / LOU',10)}${txt(18,64,'Q7DEMO',12)}<path d="M106 38v30M110 38v30M116 38v30M119 38v30M125 38v30M131 38v30M134 38v30M140 38v30" stroke="#0f1f1b" stroke-width="2.5"/>${hot('name',14,34,76,14)}${hot('code',14,52,56,16)}`),
+ tag:pic('#e9dcc8',`<rect x="14" y="16" width="70" height="66" rx="8" fill="#1f7a5c"/><path d="M36 16V8h26v8" fill="none" stroke="#0f1f1b" stroke-width="5"/><path d="M28 20v58M70 20v58" stroke="#14554b" stroke-width="4"/><path d="M62 30L92 40" stroke="#0f1f1b" stroke-width="2"/><rect x="88" y="32" width="62" height="32" rx="4" fill="#fff"/>${txt(94,45,'Lou',9)}${txt(94,58,'555 0142',11)}${hot('phone',90,47,58,15)}`),
+ cv:pic('#c3d6d0',`<rect x="28" y="6" width="104" height="84" fill="#fff"/>${txt(36,20,'Max Sample',10)}${txt(36,34,'22 Hill Lane',9)}${txt(36,47,'555 0167',9)}${txt(36,60,'Born 9 Feb 1998',9)}<path d="M36 71h86M36 79h70" stroke="#b7c6c1" stroke-width="4"/>${hot('addr',33,25,62,12)}${hot('phone',33,38,50,12)}${hot('born',33,51,82,12)}`),
+ twins:pic('#e6f5c8',face(42)+face(118)+hot('avatar',10,13,64,64)+hot('avatar',86,13,64,64)),
+ hours:pic('#fff',[3,2,4,3,26,34,30,5,3,2].map((h,i)=>`<rect x="${12+i*14}" y="${40-h}" width="9" height="${h}" fill="#1d5f8a"/><rect x="${12+i*14}" y="${82-h*.95}" width="9" height="${h*.95}" fill="#1f7a5c"/>`).join('')+hot('hours',64,3,48,82)),
+ sky:pic('#f59f6c',`<circle cx="80" cy="56" r="20" fill="#ffe3a1"/><path d="M0 58h160v32H0z" fill="#2f7f94"/><path d="M58 68h44M66 76h28" stroke="#ffe3a1" stroke-width="3"/>`)
+};
+// One case per kind of leak. post: [app, kind, picture or '', text and [clue id, words] parts..., optional {h: handle}]
+// clue: [id, name, what it says, points, fix, how it is found]
+const CASES=[
+{id:'posts',tab:'Everyday posts',who:'Robin',h:'@robin_sample',
+ posts:[
+ ['Chirp','post','','Morning routine: ',['routine','6am gym, then coffee at Blue Fern'],' before work.'],
+ ['Chirp','post','','Happy 21st to ',['family','my little sister Lily'],'!'],
+ ['Chirp','post','','My first car was a ',['car','2009 Pico hatchback'],'. Still miss it.'],
+ ['Snapgram','caption','',['pet','Biscuit'],'\u2019s first beach day! Best dog in ',['city','Fernvale'],'.'],
+ ['Threadit','post','','Anyone else from ',['school','Marlow High'],', ',['year','class of 2014'],'?'],
+ ['DevLog','bio','','Backend dev at ',['job','Northwind Labs'],'. ',['email','robin@mail.example']]],
+ clues:[
+ ['routine','Daily routine','6am gym, then Blue Fern',5,'Share it after, not before','words'],
+ ['family','Family name','Lily, sister',10,'Edit out the name','words'],
+ ['car','First car','2009 Pico hatchback',10,'Delete the post','words'],
+ ['pet','Pet name','Biscuit',12,'Change that security answer','words'],
+ ['city','Home city','Fernvale',8,'','words'],
+ ['school','School','Marlow High',10,'Edit the post','words'],
+ ['year','Graduation year','Class of 2014',6,'Edit the post','words'],
+ ['job','Employer','Northwind Labs',8,'','words'],
+ ['email','Email address','robin@mail.example',20,'Swap for a contact form','words']],
+ ends:[
+ ['Your daily routine',['routine','city'],'Where you are at 6am: '],
+ ['Your security answers',['car','pet','school'],'Answers to reset a password: '],
+ ['Your age',['school','year'],'About 30, from: '],
+ ['A fake message you would believe',['family','job','email'],'Enough to sound like someone you know: ']],
+ order:['email','pet','school','car','family','year','routine']},
+{id:'photos',tab:'Photos',who:'Kit',h:'@kit_sample',
+ posts:[
+ ['Snapgram','photo','door','Painted the front door!'],
+ ['Snapgram','photo','parcel','Birthday parcel day.'],
+ ['Snapgram','photo','key','Got the keys. It is really ours!'],
+ ['Chirp','photo','desk','Home office is finally done.'],
+ ['Chirp','photo','badge','First day at ',['job','Bluefin Print'],'!']],
+ clues:[
+ ['num','House number','14, on the wall',8,'Crop the photo','picture'],
+ ['street','Street name','Harbour Row, on the label',16,'Blur the label','picture'],
+ ['key','Key shape','Clear enough to copy',18,'Delete it, change the lock','picture'],
+ ['wifi','Wi-Fi password','On the sticky note',16,'Change the password','picture'],
+ ['job','Employer','Bluefin Print',8,'','words'],
+ ['badge','Work pass','Design and barcode',14,'Delete it, tell work','picture']],
+ ends:[
+ ['Your home address',['num','street'],'Read from two photos: '],
+ ['A way into your home',['street','key'],'A door and a key to match: '],
+ ['A way onto your home network',['street','wifi'],'Close by, with the password: '],
+ ['A pass that looks like yours',['job','badge'],'Enough to copy a staff card: ']],
+ order:['key','wifi','street','badge','num']},
+{id:'runs',tab:'Runs and routes',who:'Ash',h:'@ash_sample',
+ posts:[
+ ['Stridely','route','run1',['time','Tue 6:05am'],', 5.2 km. Canal loop, ',['path','just me'],'.'],
+ ['Stridely','route','run2',['time','Thu 6:10am'],', 4.8 km. Legs felt good.'],
+ ['Stridely','profile','','Ash, ',['age','31'],'. ',['health','Resting heart rate 52, asthma'],'.'],
+ ['Chirp','post','',['bike','Carbon race bike'],' day! Worth every coin.'],
+ ['Chirp','post','','The bike now has its own spot in ',['shed','the garden shed'],'.']],
+ clues:[
+ ['start','Home start point','Same corner on every run',20,'Hide the first 500 m','map'],
+ ['time','Run times','Tue and Thu, about 6am',12,'Post runs a day later','time pattern'],
+ ['path','Usual path','Canal loop, alone',14,'Make routes private','map'],
+ ['age','Age','31',5,'','words'],
+ ['health','Health details','Heart rate, asthma',8,'Hide health fields','words'],
+ ['bike','Costly item','Carbon race bike',10,'','words'],
+ ['shed','Where it is kept','Garden shed',8,'Delete the post','words']],
+ ends:[
+ ['When your home is empty',['start','time'],'The corner and the hour: '],
+ ['Where you run alone',['time','path'],'Same path, same days: '],
+ ['Your health picture',['age','health'],'Useful to insurers or scammers: '],
+ ['What you own, and where it is',['bike','shed'],'The item and the place: ']],
+ order:['start','path','shed','health','time']},
+{id:'travel',tab:'Travel',who:'Lou',h:'@lou_sample',
+ posts:[
+ ['Snapgram','photo','pass','Finally off!'],
+ ['Snapgram','photo','tag','Packed, for once.'],
+ ['Chirp','post','','Two weeks in ',['place','Port Calder'],', ',['dates','3 to 17 August'],'!'],
+ ['Chirp','post','',['empty','Nobody home'],' to water the plants. Good luck, plants.'],
+ ['Snapgram','caption','','Sea view from ',['room','room 512, Grand Pier Hotel'],'.']],
+ clues:[
+ ['name','Name on the ticket','Lou Sample',8,'Cover the pass','picture'],
+ ['code','Booking code','Q7DEMO, on the pass',18,'Delete the photo now','picture'],
+ ['phone','Phone number','555 0142, on the tag',12,'Blur the tag','picture'],
+ ['place','Destination','Port Calder',6,'','words'],
+ ['dates','Dates away','3 to 17 August',14,'Post after the trip','words'],
+ ['empty','Empty home','Nobody there',14,'Delete the post','words'],
+ ['room','Hotel and room','Room 512, Grand Pier',12,'Delete the post','words']],
+ ends:[
+ ['Your flight booking',['name','code'],'Enough to open or change it: '],
+ ['A fake call from the airline',['code','phone'],'They know your trip: '],
+ ['That your home is empty',['dates','empty'],'Two clear weeks: '],
+ ['Where you sleep tonight',['place','room'],'Town, hotel and door: ']],
+ order:['code','dates','room','phone','empty','name']},
+{id:'work',tab:'CV and code',who:'Max',h:'@max_sample',
+ posts:[
+ ['DevLog','public code','','<code>api_key = </code>',['secret','<code>"demo-not-a-real-key"</code>']],
+ ['Threadit','question','','Our login still runs ',['version','Gatekeep 2.1'],'. How do I patch it?'],
+ ['DevLog','code history','','Saved by ',['email','max@oakmere.example'],', 212 times.'],
+ ['WorkLoop','public file','cv','My CV, open to anyone with the link.'],
+ ['WorkLoop','post','','Joined the payments team at ',['job','Oakmere Pay'],'!']],
+ clues:[
+ ['secret','Secret key','Left in public code',25,'Cancel the key today','code'],
+ ['version','Old software','Gatekeep 2.1',12,'Ask inside the company','words'],
+ ['email','Work login','max@oakmere.example',10,'Hide it in settings','code'],
+ ['addr','Home address','22 Hill Lane',16,'Take it off the CV','document'],
+ ['born','Birth date','9 Feb 1998',12,'Take it off the CV','document'],
+ ['phone','Phone number','555 0167',12,'Take it off the CV','document'],
+ ['job','Employer','Oakmere Pay',8,'','words']],
+ ends:[
+ ['A way into your work systems',['secret','version'],'A key and a weak spot: '],
+ ['Your work account name',['email','job'],'Half of a login: '],
+ ['Credit opened in your name',['addr','born'],'What many forms ask for: '],
+ ['A fake IT call you would trust',['phone','job'],'They know where you work: ']],
+ order:['secret','born','phone','email','version','addr']},
+{id:'hidden',tab:'Hidden account',who:'Dee',h:'@dee_sample',
+ posts:[
+ ['Chirp','profile picture','twins','The same picture is on both accounts.'],
+ ['Chirp','post','','Meet Pogo, my ',['cat','three-legged cat'],'! He is ',['style','sooo soft tbh'],'.'],
+ ['Threadit','post','','My ',['cat','three-legged cat'],' is ',['style','sooo calm tbh'],'.',{h:'@quietfern22'}],
+ ['Threadit','post','',['view','My manager is hopeless'],'. Do I quit?',{h:'@quietfern22'}],
+ ['Chirp','post','','Nights at ',['work','Westbrook Clinic'],' all week.'],
+ ['Threadit','activity','hours','Both accounts are busy 2am to 4am.',{h:'@quietfern22'}]],
+ clues:[
+ ['avatar','Same picture','On both accounts',18,'Change one picture','picture match'],
+ ['cat','Same rare detail','Three-legged cat',14,'Edit one post','account match'],
+ ['style','Same writing habit','\u201csooo\u201d and \u201ctbh\u201d',10,'Edit the posts','writing match'],
+ ['view','Private opinion','About a manager',10,'Delete the post','words'],
+ ['work','Workplace','Westbrook Clinic',14,'Edit out the name','words'],
+ ['hours','Same active hours','2am to 4am',10,'','time pattern']],
+ ends:[
+ ['That both accounts are you',['avatar','cat'],'Two rare matches: '],
+ ['Your next hidden account too',['cat','style'],'How you write gives you away: '],
+ ['What you really think of work',['view','work'],'Now with your name on it: '],
+ ['Which nights you work',['work','hours'],'Place and hours: ']],
+ order:['avatar','work','style','cat','view']},
+{id:'careful',tab:'Already careful',who:'Val',h:'@val_sample',
+ posts:[
+ ['Snapgram','photo','sky','A good evening, some time last month.'],
+ ['Chirp','post','','Still humming that ',['music','jazz'],' set from the summer.'],
+ ['Chirp','post','','Lemon rice again. ',['food','I cook it weekly'],'.']],
+ clues:[
+ ['music','Taste in music','Jazz',3,'','words'],
+ ['food','Hobby','Cooking',2,'','words']],
+ ends:[],order:[]}
+];
+let K,ACCTS,POSTS,CLUES,C,ENDS,ORDER,SAY;
+const isPart=t=>Array.isArray(t);
+function load(i){
+ K=CASES[i];POSTS=K.posts;CLUES=K.clues;ENDS=K.ends;ORDER=K.order;C=Object.fromEntries(CLUES.map(c=>[c[0],c]));
+ const hOf=p=>(p.find(t=>t&&t.h)||K).h,seen=new Set();
+ ACCTS=[];POSTS.forEach(p=>{const k=p[0]+' '+hOf(p);if(!seen.has(k)){seen.add(k);ACCTS.push([p[0],hOf(p),KIND[p[0]]])}});
+ const own=ACCTS.length;ACCTS.push(['Chirp',K.h+'s','Someone else']);
+ SAY=[`${K.who} signs in to each account. The last one is not ${K.who}\u2019s, so it is blocked.`,
+  `${POSTS.length} public items from ${own} accounts. Each one looks harmless on its own.`,
+  ENDS.length?`${CLUES.length} clues link up. A stranger can now work out ${ENDS.length} things ${K.who} never meant to share.`:`${CLUES.length} small clues, and they do not join up. Good habits already work.`,
+  ORDER.length?'Pick a fix. The thread breaks and the score drops.':`${K.who} has nothing to fix. The tool says so and does not nag.`];
+ build();
+}
+let kase=0,step=0,ok=0,posts=0,clues=0,ends=0,timers=[],still=false,shown=0,cut=new Set();
+const later=(f,ms)=>timers.push(setTimeout(f,ms)),stop=()=>{timers.forEach(clearTimeout);timers=[]};
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+$('nav').innerHTML=NAMES.map((n,i)=>`<button id="s${i}">${n}</button>`).join('');
+const chat='<path d="M10 14h24v14H20l-6 6v-6h-4z" fill="#fff"/>';
+const ICON={Chirp:chat,Snapgram:'<rect x="10" y="14" width="24" height="18" rx="3" fill="#fff"/><circle cx="22" cy="23" r="5" fill="#0f1f1b"/>',Threadit:'<path d="M11 15h22M11 22h22M11 29h14" stroke="#fff" stroke-width="3.5"/>',DevLog:'<path d="M18 14l-8 8 8 8M26 14l8 8-8 8" stroke="#fff" stroke-width="3.5" fill="none"/>',Stridely:'<path d="M10 31l8-14 6 9 5-7 5 12" stroke="#fff" stroke-width="3.5" fill="none" stroke-linejoin="round"/>',WorkLoop:'<rect x="10" y="17" width="24" height="15" rx="2" fill="#fff"/><path d="M17 17v-4h10v4" stroke="#fff" stroke-width="3" fill="none"/>'};
+const KIND={Chirp:'Short posts',Snapgram:'Photos',Threadit:'Forum',DevLog:'Code',Stridely:'Fitness',WorkLoop:'Work profile'};
+$('cases').innerHTML=CASES.map((c,i)=>`<button data-k="${i}">${c.tab}<span>${c.who} Sample</span></button>`).join('');
+function build(){
+ $('accts').innerHTML=ACCTS.map((a,i)=>`<div class="acct" id="a${i}"><svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="9" fill="${i===ACCTS.length-1?'#7fa197':'#0f1f1b'}"/>${ICON[a[0]]}</svg><div><b>${a[0]} ${a[1]}</b><span>${a[2]}</span></div><div class="act"></div></div>`).join('');
+ $('posts').innerHTML=POSTS.map(p=>{const alt=p.find(t=>t&&t.h);return `<div class="post${p[2]?' pic':''}">${p[2]?ART[p[2]]:''}<div><small><span>${p[0]}${alt?' '+alt.h:''}</span><span>${p[1]}</span></small><q>${p.slice(3).filter(t=>!t.h).map(t=>isPart(t)?`<mark data-c="${t[0]}">${t[1]}</mark>`:t).join('')}</q></div></div>`}).join('');
+ $('clues').innerHTML=CLUES.map(c=>`<div class="clue" id="c-${c[0]}"><div><b>${c[1]}</b><span class="val"></span><span class="src"></span></div><div class="act"></div></div>`).join('');
+ $('ends').innerHTML=ENDS.map((e,i)=>`<div class="end" id="e${i}"><h3>${e[0]}</h3><p></p></div>`).join('')||'<p id="none">Nothing. These clues do not add up to anything a stranger could use.</p>';
+ CLUES.forEach(c=>{$('c-'+c[0]).querySelector('.src').textContent='From '+spots(c[0])[0].querySelector('small span').textContent});
+ $('board').classList.toggle('few',POSTS.length<4);
+ $('svg').innerHTML='';
+}
+// every post that holds a clue, in the text or in the picture
+const spots=id=>[...new Set([...document.querySelectorAll(`#posts [data-c="${id}"]`)].map(m=>m.closest('.post')))];
+
+const live=e=>e[1].filter(id=>!cut.has(id)).length>1;
+const total=()=>CLUES.slice(0,clues).reduce((s,c)=>s+(cut.has(c[0])?0:c[3]),0);
+
+function threads(){
+ const svg=$('svg'),b=$('board').getBoundingClientRect();
+ if(!b.width)return;
+ const line=(from,to,id,on,off)=>{
+  const f=from.getBoundingClientRect(),t=to.getBoundingClientRect(),x1=f.right-b.left,y1=f.top+f.height/2-b.top,x2=t.left-b.left,y2=t.top+t.height/2-b.top,m=(x2-x1)/2;
+  const k=(on?' on':'')+(off?' cut':'');
+  return [`M${x1} ${y1}C${x1+m} ${y1} ${x2-m} ${y2} ${x2} ${y2}`,k,x1,y1,x2,y2,id];
+ };
+ const L=[];
+ CLUES.forEach((c,i)=>spots(c[0]).forEach(p=>L.push(line(p,$('c-'+c[0]),c[0],i<clues,cut.has(c[0])))));
+ ENDS.forEach((e,i)=>e[1].forEach(id=>L.push(line($('c-'+id),$('e'+i),id,i<ends,cut.has(id)||!live(e)))));
+ if(svg.children.length!==L.length*3)svg.innerHTML=L.map(l=>`<path pathLength="1" data-c="${l[6]}"/><circle r="4.5"/><circle r="4.5"/>`).join('');
+ L.forEach((l,i)=>{
+  const [p,a,z]=[0,1,2].map(n=>svg.children[i*3+n]);
+  p.setAttribute('d',l[0]);p.setAttribute('class','th'+l[1]);
+  a.setAttribute('cx',l[2]);a.setAttribute('cy',l[3]);z.setAttribute('cx',l[4]);z.setAttribute('cy',l[5]);
+  a.setAttribute('class','pin'+l[1]);z.setAttribute('class','pin'+l[1]);
+ });
+}
+function count(to){
+ cancelAnimationFrame(count.r);clearTimeout(count.t);
+ if(still||calm||document.hidden){shown=to;$('num').textContent=to;return}
+ const from=shown,t0=performance.now(),go=t=>{const k=Math.min(1,Math.max(0,(t-t0)/450));shown=Math.round(from+(to-from)*k);$('num').textContent=shown;if(k<1)count.r=requestAnimationFrame(go)};
+ count.r=requestAnimationFrame(go);
+ count.t=setTimeout(()=>{cancelAnimationFrame(count.r);shown=to;$('num').textContent=to},520);
+}
+const put=(el,html)=>{if(el.dataset.h!==html){el.dataset.h=html;el.innerHTML=html}};
+function draw(){
+ $('own').hidden=step!==0;$('board').hidden=step===0;
+ [...$('cases').children].forEach((b,i)=>i===kase?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'));
+ NAMES.forEach((_,i)=>i===step?$('s'+i).setAttribute('aria-current','step'):$('s'+i).removeAttribute('aria-current'));
+ ACCTS.forEach((a,i)=>{
+  const done=i<ok,no=i===ACCTS.length-1&&done;
+  $('a'+i).classList.toggle('no',no);
+  put($('a'+i).lastElementChild,no?'<em>Blocked. Not your account</em>':done?'<em>Signed in</em>':`<button data-sign="${i}">Sign in</button>`);
+ });
+ document.querySelectorAll('.post').forEach((p,i)=>{p.classList.toggle('on',i<posts);p.classList.toggle('lit',clues>0)});
+ document.querySelectorAll('#posts [data-c]').forEach(m=>m.classList.toggle('cut',cut.has(m.dataset.c)));
+ $('h-clue').style.visibility=step>1?'':'hidden';$('h-end').style.visibility=step>1?'':'hidden';
+ CLUES.forEach((c,i)=>{
+  const el=$('c-'+c[0]),x=cut.has(c[0]);
+  el.classList.toggle('on',i<clues);el.classList.toggle('cut',x);
+  el.style.visibility=i<clues?'':'hidden';
+  el.querySelector('.val').textContent=step===3?(x?'Fixed, '+c[3]+' points off':c[4]||K.who+' keeps this public'):c[2]+' ('+c[5]+')';
+  put(el.lastElementChild,step===3?`<button data-fix="${c[0]}" aria-label="${x?'Undo fix for':'Fix'} ${c[1]}">${x?'Undo':'Fix'}</button>`:`<i>+${c[3]}</i>`);
+ });
+ ENDS.forEach((e,i)=>{
+  const on=live(e),el=$('e'+i);
+  el.classList.toggle('on',i<ends);el.classList.toggle('shut',!on);
+  el.style.visibility=i<ends?'':'hidden';
+  put(el.querySelector('p'),(on?e[2]:'<strong>Closed.</strong> Too little left to go on: ')+e[1].map(id=>cut.has(id)?`<s>${C[id][2]}</s>`:on?`<strong>${C[id][2]}</strong>`:C[id][2]).join(', '));
+ });
+ if($('none'))$('none').style.visibility=step>1?'':'hidden';
+ const s=total();count(s);$('fill').style.width=s+'%';
+ $('risk').textContent=!clues?'Not checked yet':s>=65?'High exposure':s>=30?'Moderate exposure':'Low exposure';
+ const open=ENDS.filter(live).length,left=ORDER.filter(id=>!cut.has(id));
+ $('say').textContent=step===3&&cut.size?`${cut.size} fixed. ${open?open+(open===1?' thing':' things')+' a stranger can still work out.':'Nothing left to piece together. What stays public is '+K.who+'\u2019s choice.'}`:SAY[step];
+ $('back').disabled=step===0;
+ $('next').textContent=step===3?(left.length?'Fix the next one':'All done'):'Next';
+ $('next').disabled=step===3&&!left.length;
+ threads();
+}
+function full(n){ok=n>0?ACCTS.length:ok;posts=n>0?POSTS.length:0;clues=n>1?CLUES.length:0;ends=n>1?ENDS.length:0;if(n<3)cut.clear()}
+function go(n,instant){
+ stop();step=n;still=!!instant;
+ full(n);
+ if(!instant&&!calm){
+  if(n===0){ok=0;ACCTS.forEach((_,i)=>later(()=>{ok=Math.max(ok,i+1);draw()},900+i*650))}
+  if(n===1){posts=0;POSTS.forEach((_,i)=>later(()=>{posts=i+1;draw()},200+i*420))}
+  if(n===2){clues=0;ends=0;CLUES.forEach((_,i)=>later(()=>{clues=i+1;draw()},350+i*330));ENDS.forEach((_,i)=>later(()=>{ends=i+1;draw()},700+CLUES.length*330+i*650))}
+ }else if(n===0)ok=ACCTS.length;
+ draw();still=false;
+ try{history.replaceState(null,'','#'+K.id+'-'+HASH[n])}catch(e){}
+}
+const pick=(i,n)=>{stop();cut.clear();kase=i;load(i);go(n)};
+const next=()=>{
+ if(step<3)return go(step+1);
+ const id=ORDER.find(i=>!cut.has(i));if(id){cut.add(id);draw()}
+};
+const back=()=>{if(step===3&&cut.size){cut.delete([...cut].pop());draw()}else if(step)go(step-1,true)};
+$('next').onclick=next;$('back').onclick=back;$('reset').onclick=()=>{cut.clear();go(0)};
+$('nav').onclick=e=>{const b=e.target.closest('button');if(b)go(+b.id[1])};
+$('cases').onclick=e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.k,step<2?step:2)};
+$('accts').onclick=e=>{const b=e.target.closest('[data-sign]');if(b){stop();ok=Math.max(ok,+b.dataset.sign+1);draw()}};
+$('clues').onclick=e=>{const b=e.target.closest('[data-fix]');if(!b)return;const id=b.dataset.fix;cut.has(id)?cut.delete(id):cut.add(id);draw();document.querySelector(`[data-fix="${id}"]`).focus({preventScroll:true})};
+const glow=id=>{$('svg').classList.toggle('dim',!!id);document.querySelectorAll('.th').forEach(t=>t.classList.toggle('hot',t.dataset.c===id))};
+$('clues').onpointerover=e=>{const c=e.target.closest('.clue');glow(c&&c.id.slice(2))};
+$('clues').onpointerleave=()=>glow('');
+addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();next()}if(e.key==='ArrowLeft'){e.preventDefault();back()}if(CASES[e.key-1]&&!e.ctrlKey&&!e.metaKey&&!e.altKey)pick(e.key-1,step<2?step:2)});
+const ro=new ResizeObserver(threads);ro.observe($('board'));
+const boot=d=>{
+ if(d&&d.step!=null&&CASES[d.kase]){kase=d.kase;load(kase);step=d.step;full(step);if(!step)ok=ACCTS.length;cut=new Set(d.cut);return draw()}
+ const [a,b]=location.hash.slice(1).split('-');
+ kase=Math.max(0,CASES.findIndex(c=>c.id===a));load(kase);
+ if(b==='fixed'){step=3;full(3);ORDER.forEach(i=>cut.add(i));go(3,true)}
+ else{const i=HASH.indexOf(b);i>0?go(i,true):go(0)}
+};
+boot();
+}
+</script>
+</body>
+</html>

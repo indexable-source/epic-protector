@@ -193,9 +193,9 @@ Sometimes the risky detail is the point of the post. Then the tool would not cut
 | You want to share | Just hidden | Swapped for a safe label |
 | --- | --- | --- |
 | "6am gym, then coffee at Blue Fern" | "███ gym, then coffee at ███" | "Morning gym, then coffee at **my usual café**" |
-| "Two weeks in Port Calder, 3 to 17 August!" | "Two weeks in ███, ███!" | "**A long summer break by the sea**" |
+| "Two weeks in Port Calder, 3 to 17 August!" | "Two weeks in ███, ███!" | "**Loved our break by the sea**", held until you are home |
 | Photo of your new front door, number 22 | A black box on the door | The same door, with the number replaced by **"our new home"** |
-| Photo of a boarding pass | A blurred card | The same card, with the name and code replaced by **"Traveller"** and **"Off on holiday"** |
+| Photo of a boarding pass | A blurred card | The same card, with the name and code replaced by **"Traveller"** and **"Seaside trip"**, held until you are home |
 | Team photo with a visitor badge | A blurred badge | The same badge, reading **"Visitor"** |
 
 You would see the original and the safe version side by side, and choose. Swapped parts of a photo would be marked as edited, so nobody is misled.

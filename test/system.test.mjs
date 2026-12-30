@@ -15,7 +15,7 @@ const quiet = names => Object.fromEntries(['SystemRoot', 'PATH', 'Path'].filter(
 async function system(env = {}) {
   const RELAY_PORT = await freePort(), NODE_PORT = await freePort();
   // Empty values stop a developer's own .env from changing the test.
-  const child = spawn(process.execPath, [root + 'src/start.mjs'], { env: quiet({ LLM_URL: '', LLM_MODEL: '', LLM_API_KEY: '', ALLOW_REMOTE: '', LLM_INSIDE_HOSTS: '', RELAY_PORT, NODE_PORT, ...env }) });
+  const child = spawn(process.execPath, [root + 'src/start.mjs'], { env: quiet({ LLM_URL: '', LLM_MODEL: '', LLM_API_KEY: '', ALLOW_REMOTE: '', LLM_INSIDE_HOSTS: '', COOLDOWN_SECONDS: '0', RELAY_PORT, NODE_PORT, ...env }) });
   let log = ''; child.stdout.on('data', d => log += d); child.stderr.on('data', d => log += d);
   const base = `http://127.0.0.1:${RELAY_PORT}`; let info;
   for (let i = 0; i < 100 && !info; i++) { try { const r = await fetch(base + '/api/node'); if (r.ok) info = await r.json(); } catch {} if (!info) await new Promise(r => setTimeout(r, 100)); }
@@ -158,4 +158,13 @@ test('connectors read only the account that owns the token', async () => {
     assert.deepEqual(got.map(x => x.platform), ['GitHub', 'Mastodon', 'Bluesky']);
     assert.equal(got[1].posts[1].when, 'Mon 06:00');
   } finally { srv.closeAllConnections(); srv.close(); }
+});
+
+test('stops asking a provider that says there are too many requests', async () => {
+  const m = await fakeModel(r => { r.writeHead(429); r.end(); });
+  const s = await system({ LLM_URL: `http://127.0.0.1:${m.port}/v1`, LLM_MODEL: 'fake' });
+  try {
+    assert.equal((await s.ask({ data: 'a' })).error, 'model_status_429');
+    assert.equal((await s.ask({ data: 'b' })).error, 'rate_limited'); assert.equal(m.got.length, 1);
+  } finally { await s.stop(); m.close(); }
 });

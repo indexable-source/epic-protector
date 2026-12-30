@@ -18,7 +18,7 @@ catch (e) { console.error(e instanceof ConfigError ? e.message : e); process.exi
 const lock = ['--permission', `--allow-fs-read=${root}src`, `--allow-fs-read=${root}web`];
 if (process.allowedNodeEnvironmentFlags.has('--allow-net')) lock.push('--allow-net');
 const kids = [
-  spawn(process.execPath, [...lock, root + 'src/node.mjs'], { cwd: root, stdio: ['ignore', 'inherit', 'inherit'], env: pick(['LLM_URL', 'LLM_MODEL', 'LLM_API_KEY', 'LLM_INSIDE_HOSTS', 'ALLOW_REMOTE', 'NODE_PORT', 'RATE_PER_MINUTE', 'RATE_PER_DAY', 'MAX_CHARS']) }),
+  spawn(process.execPath, [...lock, root + 'src/node.mjs'], { cwd: root, stdio: ['ignore', 'inherit', 'inherit'], env: pick(['LLM_URL', 'LLM_MODEL', 'LLM_API_KEY', 'LLM_INSIDE_HOSTS', 'ALLOW_REMOTE', 'NODE_PORT', 'RATE_PER_MINUTE', 'RATE_PER_DAY', 'COOLDOWN_SECONDS', 'MAX_CHARS']) }),
   // The relay never receives the model key or address.
   spawn(process.execPath, [root + 'src/relay.mjs'], { cwd: root, stdio: ['ignore', 'inherit', 'inherit'], env: pick(['RELAY_PORT', 'NODE_PORT']) })
 ];

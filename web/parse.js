@@ -54,7 +54,9 @@ export function readResult(reply, posts) {
       if (p && !evidence.some(x => x.post === p.id && x.range[0] === findQuote(p.text, quote)[0])) evidence.push({ post: p.id, range: findQuote(p.text, quote) });
     }
     if (!evidence.length) { dropped++; continue; }
-    const t = str(raw.type, 40).toLowerCase().replace(/[^a-z]+/g, '_'), type = Object.hasOwn(TYPES, t) ? t : ALIAS[t] || 'other';
+    const t = str(raw.type, 40).toLowerCase().replace(/[^a-z]+/g, '_'), named = Object.hasOwn(TYPES, t) ? t : ALIAS[t] || 'other';
+    // The page knows what it hid, so a phone number or email is never counted as an ID number.
+    const type = named === 'id_number' && evidence.every(e => /\[(PHONE|EMAIL)_\d+\]/.test(byId.get(e.post).text.slice(...e.range))) ? 'contact' : named;
     const c = Number(raw.confidence), confidence = SURE[raw.confidence] ?? (c > 0 ? Math.min(1, c > 1 ? c / 100 : c) : 0.7);
     const value = str(raw.value ?? raw.label, 120) || TYPES[type][0];
     const same = clues.find(x => x.type === type && x.value.toLowerCase() === value.toLowerCase());

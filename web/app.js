@@ -17,7 +17,7 @@ const ERRORS = {
   model_timeout: 'The model took over two minutes, so the node stopped waiting.', model_bad_reply: 'The model sent a reply this tool cannot read.',
   model_status_429: 'The model provider says there are too many requests, or the quota is used up. Wait a minute and try again.'
 };
-const explain = (c, s) => c === 'rate_limited' ? `Too many runs. Try again in ${s > 90 ? Math.ceil(s / 60) + ' minutes' : s + ' seconds'}.` : ERRORS[c] || (/^model_status_40[13]$/.test(c) ? 'The model refused the key. It may have expired. Check LLM_API_KEY.' : /^model_status_/.test(c) ? `The model returned error ${c.slice(13)}.` : 'Something went wrong. Nothing was kept.');
+const explain = (c, s) => c === 'rate_limited' ? `Too many runs. Try again in ${s > 7200 ? Math.ceil(s / 3600) + ' hours' : s > 90 ? Math.ceil(s / 60) + ' minutes' : s + (s === 1 ? ' second' : ' seconds')}.` : ERRORS[c] || (/^model_status_40[13]$/.test(c) ? 'The model refused the key. It may have expired. Check LLM_API_KEY.' : /^model_status_/.test(c) ? `The model returned error ${c.slice(13)}.` : 'Something went wrong. Nothing was kept.');
 
 let info = null, sources = [], sample = -1, clean = null, busy = false, job = 0, view = 0, done = false;
 const trail = (id, text) => { $(id).querySelector('code').textContent = text; };
@@ -42,7 +42,7 @@ async function loadNode() {
   $('p-model').children[1].textContent = !p ? 'Unknown until the node is running' : p.mode === 'stand-in' ? 'None connected. Rules run in the node' : p.mode === 'local' ? `${p.model} on this machine` : `${p.host} can read and may keep it`;
   $('accept-row').hidden = !p?.providerCanRead;
   $('accept-row').querySelector('span').textContent = p?.providerCanRead ? `I accept that ${p.host} can read the text shown here` : '';
-  $('limits').textContent = info ? `Limit: ${info.limits.perMinute} runs a minute and ${info.limits.perDay} a day. Code fingerprint ${info.codeHash.slice(0, 12)}, reported by the node itself. This is not hardware proof, as in Apple's Private Cloud Compute.` : '';
+  $('limits').textContent = info ? `Limit: ${info.limits.perMinute} runs a minute, ${info.limits.perDay} a day and ${info.limits.maxChars.toLocaleString()} characters a run. Code fingerprint ${info.codeHash.slice(0, 12)}, reported by the node itself. This is not hardware proof, as in Apple's Private Cloud Compute.` : '';
   check();
 }
 const ICONS = [[/^(Instagram|Snapgram|TikTok|YouTube)$/, 'M10 14h24v18H10z M22 18a5 5 0 1 0 .01 0z'], [/^(GitHub|DevLog)$/, 'M18 14l-8 8 8 8M26 14l8 8-8 8'], [/^(Strava|Stridely)$/, 'M10 31l8-14 6 9 5-7 5 12'], [/^(LinkedIn|WorkLoop)$/, 'M10 17h24v14H10zM18 17v-4h8v4'], [/^(Notes)$/, 'M11 15h22M11 22h22M11 29h14'], [/./, 'M10 13h24v15H20l-6 6v-6h-4z']];

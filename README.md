@@ -1,15 +1,53 @@
+<div align="center">
+
 # Epic Protector
 
-**See what a stranger can learn about you, and fix it before they do.**
+### The privacy check that should not become the next leak.
 
-Small posts add up. A pet's name, a first car and a gym time can open an account or show when you are out. Epic Protector joins your posts from many platforms, shows what they reveal together, and shows how each fix lowers the risk.
+[Run it](#run-it-in-one-minute) · [How it works](#how-it-works) · [The score](#the-risk-score) · [The vision](#where-it-goes-next) · [What works today](#what-works-today)
+
+</div>
+
+> *"Biscuit's first beach day!"*<br/>
+> *"Anyone else from Marlow High, class of 2014?"*<br/>
+> *"My first car was a 2009 Pico hatchback. Still miss it."*
+
+Three happy posts, on three different apps. Together they answer **three common security questions**.
+
+No one hacked anything. The danger was never in one post. It was in the **sum**, and no platform shows you the sum.
 
 ![Posts on the left, clues in the middle and risks on the right, joined by arrows, with a score of 62 at the top](docs/images/board.png)
+
+**Epic Protector shows you the sum.** It joins your posts from many platforms, draws what a stranger could work out, and shows how far each fix brings the risk down.
 
 > [!IMPORTANT]
 > **This is a hackathon prototype.** It shows the idea and what it can do. It is not a finished product and is not ready for real private data. All people in the demo are made up.
 
-[Run it](#run-it-in-one-minute) · [How it works](#how-it-works) · [The score](#the-risk-score) · [Where it goes next](#where-it-goes-next) · [Status](#what-works-today)
+## The catch we want to solve
+
+AI is very good at finding these links. But to use it, you must hand your whole life to a company. **You would leak everything to find out what you leaked.**
+
+So we are working toward a different deal:
+
+| | The usual way | What we are aiming for |
+| --- | --- | --- |
+| **Your data** | Uploaded and stored | Sealed, used once, forgotten |
+| **Who can read it** | The company, and whoever breaks in | Only you |
+| **Why you believe it** | A privacy policy | A proof your own device can check |
+| **When you find out** | After the damage | Before you press post |
+
+The prototype takes the first steps. Three ideas guide the rest:
+
+1. **See the sum.** Check all your accounts together, because a stranger will.
+2. **Leave no copy.** The AI should come to your data in a closed room, and keep nothing.
+3. **Fix it first.** The best time to catch a leak is before you post it.
+
+```mermaid
+flowchart LR
+  A["TODAY<br/>See what your old<br/>posts add up to"] --> B["NEXT<br/>Check and clean each<br/>post before it goes out"]
+  B --> C["THEN<br/>Privacy proven by<br/>hardware, not promised"]
+  C --> D["GOAL<br/>Anyone can ask an AI<br/>anything, safely"]
+```
 
 ## Run it in one minute
 
@@ -36,7 +74,7 @@ Want only a quick look? Open `index.html` in a browser. It is a scripted tour wi
 `demo.env` holds a Mistral key so the app works at once. The key is public on purpose and expires in early January 2027.
 
 - Send made-up data only. The provider can read it.
-- The app allows 5 runs a minute and 50 a day with this key. That does not stop someone who copies the key.
+- The app allows 5 runs a minute, 50 a day and 20,000 characters a run, with 3 seconds between runs. Repeated tries cause a 10-minute pause. A restart clears the counts, and none of this stops someone who copies the key.
 - When the key stops working, add your own model, or create an empty `.env` file. With an empty file, simple rules answer and the page says so.
 
 </details>
@@ -118,9 +156,13 @@ Copy `.env.example` to `.env`, set the values and restart. Any server with an Op
 
 ## Where it goes next
 
-**None of this section is built yet.** It is the vision that the prototype points to.
+Today the tool looks back at what you already shared. We want it to stand beside you when you share the next thing.
+
+**None of this section is built yet.** It is what the prototype points to.
 
 ### One safe place for all your accounts
+
+*A second pair of eyes before every post.*
 
 Connect your accounts once. Write a post once. The isolated node checks it before anyone sees it, hides what gives you away, and posts it only where and when you allow.
 
@@ -143,6 +185,8 @@ flowchart LR
 The posting service stays separate from the node that reads your history. It gets only the final post that you approved.
 
 ### Anonymous safe drop
+
+*For the person who cannot risk being known.*
 
 Newsrooms such as [the Guardian](https://www.theguardian.com/securedrop) use SecureDrop so that people can send files safely. We want the same feeling for asking an AI: drop a file with no account, get your answer, leave no trace.
 
@@ -167,7 +211,7 @@ Read [the full vision](docs/VISION.md) and [the roadmap](docs/ROADMAP.md).
 | --- | --- |
 | Sealed path, hiding, consent and run limits | Works, with automated tests |
 | Board, arrows, score and fixes | Works, tested with made-up replies |
-| Results from a real language model | Connection checked. Quality not measured |
+| Results from a real language model | Worked on all six made-up people with Mistral Small. It can still mislabel or misread a clue. Quality not measured |
 | Platform exports | X, Instagram, Reddit and Strava tested with small made-up files. Others not tested |
 | GitHub, Mastodon and Bluesky connectors | Tested with fake servers only |
 | Closed Docker network | Written, not yet run |
@@ -184,5 +228,9 @@ Read [the full vision](docs/VISION.md) and [the roadmap](docs/ROADMAP.md).
 | [`connectors/`](connectors) | Readers for your own accounts |
 | [`test/`](test) | Tests, including attempts to leak data. Run `npm test` |
 | [`docs/`](docs) | [Idea](docs/IDEA.md), [vision](docs/VISION.md), [design](docs/DESIGN.md), [score](docs/SCORE.md), [import](docs/IMPORT.md), [privacy limits](docs/PRIVACY.md), [roadmap](docs/ROADMAP.md) |
+
+---
+
+**You should not have to disappear to be safe.** You should be able to see what you give away, and choose.
 
 Built for hackathon problem P21, "What a stranger can learn about you".

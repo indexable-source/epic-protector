@@ -12,7 +12,7 @@ const PARTS = ['node.mjs', 'policy.mjs', 'egress.mjs', 'model.mjs', 'limit.mjs',
 class Refused extends Error {}
 
 export async function createNode(env) {
-  const policy = await makePolicy(env), key = await newNodeKey(), seen = new Map(), limits = makeLimits(env), wait = makeLimiter(limits);
+  const policy = await makePolicy(env), key = await newNodeKey(), seen = new Map(), limits = makeLimits(env), limiter = makeLimiter(limits);
   const codeHash = await hash(PARTS.map(p => readFileSync(new URL(p, import.meta.url), 'utf8').replace(/\r\n/g, '\n')).join('\0'));
   const info = { v: 1, keyId: key.keyId, publicKey: key.publicKey, policyId: policy.policyId, policy: policy.shown, limits, codeHash, hardwareProof: false };
   const names = new Set(['127.0.0.1', 'localhost', ...(env.NODE_NAMES || '').split(',').filter(Boolean)]);
@@ -30,10 +30,13 @@ export async function createNode(env) {
     seen.set(m.epk, now);
     let reply;
     try {
-      const q = check(opened.message), seconds = policy.target ? wait() : 0;
+      const q = check(opened.message), seconds = policy.target ? limiter.take() : 0;
       reply = seconds ? { ok: false, error: 'rate_limited', seconds } : { ok: true, text: await runModel(policy.target, q) };
     }
-    catch (e) { reply = { ok: false, error: e instanceof ModelError || e instanceof Refused ? e.message : 'failed' }; }
+    catch (e) {
+      if (e.message === 'model_status_429') limiter.backOff();
+      reply = { ok: false, error: e instanceof ModelError || e instanceof Refused ? e.message : 'failed' };
+    }
     return sealReply(opened.responseKey, reply);
   }
   function check(q) {

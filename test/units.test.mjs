@@ -8,6 +8,7 @@ import { extractJson, findQuote, readResult } from '../web/parse.js';
 import { score } from '../web/score.js';
 import { SAMPLES } from '../web/samples.js';
 import { makePolicy } from '../src/policy.mjs';
+import { makeLimits, makeLimiter } from '../src/limit.mjs';
 
 test('a sealed request opens only with the right key and an unchanged header', async () => {
   const key = await newNodeKey(), other = await newNodeKey();
@@ -138,4 +139,19 @@ test('joins exports from several platforms and leaves out files about other peop
   assert.deepEqual(r.skipped, ['Connections.csv', 'evil.js']);
   assert.equal(fromFile('own.json', '{"platform":"MyApp","account":"@me","posts":["Hello there"]}')[0].platform, 'MyApp');
   assert.deepEqual(fromText('Chirp @a: One\nChirp bio: Two\nplain line', 'X').map(s => [s.platform, s.posts.length]), [['Chirp', 2], ['X', 1]]);
+});
+
+test('limits runs by gap, minute and day, and pauses after repeated tries', () => {
+  assert.deepEqual(makeLimits({ RATE_PER_DAY: '-1', MAX_CHARS: 'x' }), { perMinute: 5, perDay: 50, gapSeconds: 3, maxChars: 20_000 });
+  const a = makeLimiter({ perMinute: 2, perDay: 3, gapSeconds: 3 });
+  assert.equal(a.take(0), 0); assert.equal(a.take(1000), 2); assert.equal(a.take(3000), 0);
+  assert.equal(a.take(10_000), 50); assert.equal(a.take(60_000), 0); assert.equal(a.take(130_000), 86_270);
+  const b = makeLimiter({ perMinute: 1, perDay: 99 });
+  b.take(0); for (let i = 0; i < 4; i++) assert.ok(b.take(1000) <= 60);
+  assert.equal(b.take(1000), 600); assert.ok(b.take(300_000) > 0); assert.equal(b.take(602_000), 0);
+});
+
+test('a hidden phone number is a contact detail, even if the model calls it an ID number', () => {
+  const r = readResult(JSON.stringify({ clues: [{ id: 'a', type: 'id_number', value: 'Phone', evidence: [{ post: 'P1', quote: '[PHONE_1]' }] }, { id: 'b', type: 'id_number', value: 'Passport', evidence: [{ post: 'P1', quote: 'passport X1' }] }] }), [{ id: 'P1', platform: 'X', account: '', text: 'Call [PHONE_1], passport X1' }]);
+  assert.deepEqual(r.clues.map(c => c.type), ['contact', 'id_number']);
 });

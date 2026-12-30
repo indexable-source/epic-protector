@@ -24,6 +24,22 @@ Write once, then send to any platform. Each draft is checked against what you al
 
 You see every edit and can undo it.
 
+### Swap, do not only hide
+
+Some details carry the message. Hiding them breaks the post, so the tool offers a label that fits the context instead.
+
+1. **Decide.** Is this detail needed for the post to make sense? If not, hide it.
+2. **Swap.** If it is needed, replace it with something true but less exact. "Blue Fern" becomes "my usual café".
+3. **Match the photo.** In an image, the label sits where the detail was, in the same shape and style: a sign, a badge, a screen or a ticket.
+4. **Check again.** The new version gets its own score, because a label can still give something away.
+5. **Learn.** Your changes teach the tool which labels you like. Those choices stay on your device.
+
+Rules we would keep:
+
+- A label may be less exact, but never false. The tool does not invent a place or a person.
+- Edited parts of a photo are marked as edited.
+- You approve each swap.
+
 ## 3. Controlled automatic posting
 
 Some people post on a schedule. The tool can do that inside rules that you set.
@@ -69,7 +85,7 @@ Hardware lowers the risk. It does not remove it. Such hardware has had flaws bef
 ## The order
 
 1. Measure how well the check works on made-up data.
-2. Photo checks and drafts, with no posting.
+2. Photo checks, safe labels and drafts, with no posting.
 3. Connected accounts, and posting with approval.
 4. Confidential hardware with proof.
 5. Anonymous safe drop, only after step 4 and an outside review.

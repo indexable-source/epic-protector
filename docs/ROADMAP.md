@@ -29,6 +29,8 @@ See [the vision](VISION.md) for the reasons and the order.
 - [ ] Keep several accounts connected in one place
 - [ ] Check a draft against past posts before it goes out
 - [ ] Cover faces, plates and house numbers in photos, and remove location data
+- [ ] Swap needed details for safe labels that fit the context, in text and in photos
+- [ ] Learn from the labels you change, on your own device only
 - [ ] Post to any connected platform, with approval, rules and a stop button
 
 **Privacy that can be proven**

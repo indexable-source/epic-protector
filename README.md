@@ -170,7 +170,7 @@ Connect your accounts once. Write a post once. The isolated node checks it befor
 flowchart LR
   W["You write a post<br/>or add a photo"] --> C
   subgraph P["Isolated node, planned"]
-    C["Check it against<br/>all your past posts"] --> H["Hide faces, plates,<br/>house numbers and<br/>photo location data"]
+    C["Check it against<br/>all your past posts"] --> H["Hide what is not needed,<br/>swap what is needed<br/>for a safe label"]
     H --> S["Show the score<br/>before and after"]
   end
   S --> Y{"You approve?"}
@@ -183,6 +183,24 @@ flowchart LR
 ```
 
 The posting service stays separate from the node that reads your history. It gets only the final post that you approved.
+
+### Keep the message, lose the leak
+
+*A black box protects you, but it can also ruin the post.*
+
+Sometimes the risky detail is the point of the post. Then the tool would not cut it out. It would swap it for a label that fits the context, so the post still makes sense.
+
+| You want to share | Just hidden | Swapped for a safe label |
+| --- | --- | --- |
+| "6am gym, then coffee at Blue Fern" | "███ gym, then coffee at ███" | "Morning gym, then coffee at **my usual café**" |
+| "Two weeks in Port Calder, 3 to 17 August!" | "Two weeks in ███, ███!" | "**A long summer break by the sea**" |
+| Photo of your new front door, number 22 | A black box on the door | The same door, with the number replaced by **"our new home"** |
+| Photo of a boarding pass | A blurred card | The same card, with the name and code replaced by **"Traveller"** and **"Off on holiday"** |
+| Team photo with a visitor badge | A blurred badge | The same badge, reading **"Visitor"** |
+
+You would see the original and the safe version side by side, and choose. Swapped parts of a photo would be marked as edited, so nobody is misled.
+
+The labels can improve over time. When you change one, the tool could remember your choice on your own device and suggest a better one next time.
 
 ### Anonymous safe drop
 
